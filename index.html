@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Acesso Seguro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="cartao">
+    <div class="marca">
+      <div class="ponto"></div>
+      <span>Acesso Seguro</span>
+    </div>
+
+    <h1>Entrar</h1>
+    <p class="subtitulo">Use o e-mail e a senha que você cadastrou.</p>
+
+    <div id="mensagem" class="mensagem"></div>
+
+    <form id="formLogin">
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" placeholder="voce@email.com" autocomplete="email" required>
+      </div>
+
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" placeholder="••••••" autocomplete="current-password" required>
+      </div>
+
+      <button type="submit" class="botao" id="btnEntrar">Entrar</button>
+    </form>
+
+    <p class="rodape-link">
+      Ainda não tem conta? <a href="cadastro.html">Cadastre-se</a>
+    </p>
+  </main>
+
+  <script type="module">
+    import { auth } from "./firebase-config.js";
+    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+    import { traduzirErro } from "./mensagens.js";
+
+    const form     = document.getElementById("formLogin");
+    const btn      = document.getElementById("btnEntrar");
+    const caixaMsg = document.getElementById("mensagem");
+
+    function mostrar(texto, tipo) {
+      caixaMsg.textContent = texto;
+      caixaMsg.className = "mensagem " + tipo; 
+    }
+
+    form.addEventListener("submit", async (evento) => {
+      evento.preventDefault();       
+      const email = document.getElementById("email").value.trim();
+      const senha = document.getElementById("senha").value;
+
+      btn.disabled = true;           
+
+      try {
+        await signInWithEmailAndPassword(auth, email, senha);
+        window.location.href = "painel.html";
+      } catch (erro) {
+        mostrar(traduzirErro(erro.code), "erro");
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
